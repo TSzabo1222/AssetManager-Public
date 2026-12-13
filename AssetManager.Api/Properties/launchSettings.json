@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "AssetManager.Api": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:65503;http://localhost:65504"
+    }
+  }
+}

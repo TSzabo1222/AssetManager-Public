@@ -1,0 +1,34 @@
+<button class="ai-chat-tab" *ngIf="!isOpen" (click)="toggle()" aria-label="Open AI search">
+  <mat-icon>smart_toy</mat-icon>
+  <span>AI search</span>
+</button>
+
+<div class="ai-chat-panel" [class.open]="isOpen">
+  <div class="ai-chat-header">
+    <h2><mat-icon>smart_toy</mat-icon> AI search</h2>
+    <button class="close-btn" (click)="toggle()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="ai-chat-messages" #messageList>
+    <div class="bubble" *ngFor="let m of messages" [class.user]="m.role === 'user'">
+      {{ m.content }}
+    </div>
+    <div class="bubble assistant typing" *ngIf="isLoading">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+  </div>
+
+  <div class="ai-chat-input">
+    <textarea
+      rows="1"
+      placeholder="Ask about assets, employees, inventory…"
+      [(ngModel)]="draft"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+    <button class="send-btn" (click)="send()" [disabled]="!draft.trim() || isLoading" aria-label="Send">
+      <mat-icon>send</mat-icon>
+    </button>
+  </div>
+</div>

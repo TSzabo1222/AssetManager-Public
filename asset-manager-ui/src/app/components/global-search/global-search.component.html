@@ -1,0 +1,95 @@
+<div class="search" [class.focused]="open()" (keydown)="onKeydown($event)">
+  <div class="field">
+    <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
+    <input
+      #input
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search assets, employees, inventory…"
+      aria-label="Search assets, employees and inventory"
+      aria-autocomplete="list"
+      aria-controls="search-listbox"
+      [attr.aria-expanded]="open()"
+      [attr.aria-activedescendant]="activeIndex() >= 0 ? 'search-option-' + activeIndex() : null"
+      [value]="query()"
+      (input)="onInput(input.value)"
+      (focus)="onFocus()"
+    />
+    <kbd class="shortcut" *ngIf="!query()" aria-hidden="true">/</kbd>
+    <button type="button" class="clear" *ngIf="query()" (mousedown)="clear($event)" aria-label="Clear search">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="panel" id="search-listbox" role="listbox" *ngIf="open()">
+    <!-- Nothing typed yet: quick navigation -->
+    <ng-container *ngIf="!query().trim()">
+      <p class="hint">Type to search by name, serial number, SKU, email, department or location.</p>
+      <div class="browse">
+        <button type="button" class="browse-item" *ngFor="let item of browse()" (click)="go(item.route, '')">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span class="browse-label">{{ item.label }}</span>
+          <span class="browse-count" *ngIf="item.count !== null">{{ item.count }}</span>
+        </button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="query().trim()">
+      <p class="state" *ngIf="loading()">Searching…</p>
+
+      <div class="state" *ngIf="!loading() && groups().length === 0">
+        <strong>No results for “{{ query().trim() }}”</strong>
+        <span>Try a different spelling, a serial number or part of a name.</span>
+      </div>
+
+      <section class="group" *ngFor="let group of groups()">
+        <header class="group-header">
+          <span>{{ group.label }}</span>
+          <button type="button" class="view-all" (click)="go(group.route, query().trim())">
+            View all {{ group.total }}
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </header>
+
+        <div
+          class="hit"
+          role="option"
+          *ngFor="let hit of group.hits"
+          [id]="optionId(hit)"
+          [class.active]="isActive(hit)"
+          [attr.aria-selected]="isActive(hit)"
+          (mousemove)="activeIndex.set(hit.flatIndex)"
+          (click)="openHit(hit)"
+        >
+          <span class="tile"><mat-icon>{{ group.icon }}</mat-icon></span>
+
+          <span class="text">
+            <span class="title">
+              <ng-container *ngFor="let part of hit.title">
+                <mark *ngIf="part.match; else plainTitle">{{ part.text }}</mark>
+                <ng-template #plainTitle>{{ part.text }}</ng-template>
+              </ng-container>
+            </span>
+            <span class="subtitle">
+              <ng-container *ngFor="let part of hit.subtitle">
+                <mark *ngIf="part.match; else plainSub">{{ part.text }}</mark>
+                <ng-template #plainSub>{{ part.text }}</ng-template>
+              </ng-container>
+            </span>
+          </span>
+
+          <span class="badge" *ngIf="hit.badge" [ngClass]="hit.badgeClass">{{ hit.badge }}</span>
+          <span class="meta" *ngIf="hit.meta">{{ hit.meta }}</span>
+        </div>
+      </section>
+
+      <footer class="footer" *ngIf="groups().length > 0">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>esc</kbd> close</span>
+      </footer>
+    </ng-container>
+  </div>
+</div>
