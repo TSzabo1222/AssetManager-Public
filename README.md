@@ -4,7 +4,7 @@
 
 Full-stack IT asset management app: track company equipment, assign it to employees, keep a full assignment history and manage consumable inventory.
 
-## 🚀 Live demo
+## Live demo
 
 **The complete, running project can be viewed here: [Asset Manager – Live Demo](https://assetmanager-render-1.onrender.com/login)**
 
